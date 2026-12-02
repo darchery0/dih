@@ -47,3 +47,29 @@ public class UserDAO {
         return users;
     }
 }
+public User authenticateUser(String username, String password) {
+    String sql = "SELECT user_id, username, password_hash, email, user_role FROM users WHERE username = ? AND password_hash = ?";
+
+    try (Connection conn = DatabaseConnection.getConnection();
+         PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+        // Bind user inputs safely to '?' placeholders (1-indexed!)
+        pstmt.setString(1, username);
+        pstmt.setString(2, password);
+
+        try (ResultSet rs = pstmt.executeQuery()) {
+            if (rs.next()) {
+                return new User(
+                    rs.getInt("user_id"),
+                    rs.getString("username"),
+                    rs.getString("password_hash"),
+                    rs.getString("email"),
+                    rs.getString("user_role")
+                );
+            }
+        }
+    } catch (SQLException e) {
+        System.err.println("Authentication Error: " + e.getMessage());
+    }
+    return null; // Returns null if credentials don't match
+}
