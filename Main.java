@@ -1,46 +1,70 @@
-
 import java.util.ArrayList;
+import java.util.Scanner;
+import org.communityapp.data.SecurityUtils;
 
 public class Main {
 
     public static void main(String[] args) {
+        UserDAO dao = new UserDAO();
+        Scanner scanner = new Scanner(System.in);
+        LegacyUser currentUser = null;
 
-        // Lesson 3: Retrieve database records as Java objects
-        System.out.println("=== USERS FROM DATABASE ===");
+        while (true) {
+            System.out.print("\nChoose ('login', 'register', 'volumes', 'setrole', or 'quit'): ");
+            String action = scanner.nextLine().trim().toLowerCase();
 
-        ArrayList<LegacyUser> users = UserDAO.getAllUsers();
+            if (action.equals("quit")) {
+                break;
+            }
 
-        for (LegacyUser user : users) {
-            System.out.println(user);
+            if (action.equals("volumes")) {
+                if (currentUser == null) {
+                    System.out.println("You must be signed in to view the Blue Lock volume lineup.");
+                } else {
+                    ArrayList<String> volumes = dao.getAllVolumes(currentUser);
+                    System.out.println("=== BLUE LOCK VOLUME LINEUP ===");
+                    for (String v : volumes) {
+                        System.out.println(v);
+                    }
+                }
+
+            } else if (action.equals("setrole")) {
+                String callerRole = (currentUser != null) ? currentUser.getUserRole() : "guest";
+                System.out.print("Target username: ");
+                String targetUser = scanner.nextLine();
+                System.out.print("New role (admin / volunteer / user): ");
+                String newRole = scanner.nextLine();
+
+                boolean updated = dao.updateUserRole(callerRole, targetUser, newRole);
+                System.out.println(updated ? "Role updated!" : "Role update blocked or failed.");
+
+            } else if (action.equals("login")) {
+                System.out.print("Username: ");
+                String username = scanner.nextLine();
+                System.out.print("Password: ");
+                String password = scanner.nextLine();
+
+                currentUser = dao.authenticateUser(username, password);
+                System.out.println(currentUser != null
+                    ? "Logged in as: " + currentUser
+                    : "Login failed.");
+
+            } else if (action.equals("register")) {
+                System.out.print("Username: ");
+                String username = scanner.nextLine();
+                System.out.print("Password / hash: ");
+                String passwordHash = scanner.nextLine();
+                System.out.print("Email: ");
+                String email = scanner.nextLine();
+                System.out.print("Role (user / volunteer / admin): ");
+                String role = scanner.nextLine();
+
+                boolean created = dao.registerUser(new LegacyUser(username, passwordHash, email, role));
+                System.out.println(created ? "Registered!" : "Registration rejected/failed.");
+            }
         }
 
-        // Scenario A: Existing database user
-        LegacyUser existingUser = new LegacyUser(
-            101,
-            "london",
-            "secure_hash_123",
-            "london@email.com",
-            "member"
-        );
-
-        // Scenario B: Brand-new signup
-        LegacyUser newUser = new LegacyUser(
-            "alex_dev",
-            "hash_secure_991823",
-            "alex@tech.org",
-            "admin"
-        );
-
-        // Scenario C: Default constructor
-        LegacyUser emptyUser = new LegacyUser();
-
-        System.out.println("--- Existing User ---");
-        System.out.println(existingUser);
-
-        System.out.println("\n--- New Signup ---");
-        System.out.println(newUser);
-
-        System.out.println("\n--- Empty User ---");
-        System.out.println(emptyUser);
+        scanner.close();
+        System.out.println("Exiting.");
     }
 }
