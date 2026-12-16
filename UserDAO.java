@@ -186,11 +186,12 @@ public ArrayList<String> getAllVolumes(LegacyUser currentUser) {
     ArrayList<String> volumes = new ArrayList<>();
 
     if (currentUser == null) {
-        System.err.println("Access Denied: Please log in first to view Blue Lock volumes.");
+        System.err.println("Access Denied: Please log in first to view manga volumes.");
         return volumes;
     }
 
-    String sql = "SELECT volume_number, title, arc, status FROM blue_lock_volumes ORDER BY volume_number ASC";
+    String sql = "SELECT series, volume_number, title, arc, status " +
+                 "FROM manga_volumes ORDER BY series ASC, volume_number ASC";
 
     try (Connection conn = DatabaseConnection.getConnection()) {
         if (conn == null) {
@@ -202,14 +203,14 @@ public ArrayList<String> getAllVolumes(LegacyUser currentUser) {
             ResultSet rs = stmt.executeQuery(sql)
         ) {
             while (rs.next()) {
-                String line = "Vol. " + rs.getInt("volume_number") +
+                String line = "[" + rs.getString("series") + "] Vol. " + rs.getInt("volume_number") +
                               " — \"" + rs.getString("title") + "\"" +
-                              " [" + rs.getString("arc") + " | " + rs.getString("status") + "]";
+                              " (" + rs.getString("arc") + " | " + rs.getString("status") + ")";
                 volumes.add(line);
             }
         }
     } catch (SQLException e) {
-        System.err.println("Error loading Blue Lock volumes: " + e.getMessage());
+        System.err.println("Error loading manga volumes: " + e.getMessage());
     }
 
     return volumes;
