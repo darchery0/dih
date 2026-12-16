@@ -1,0 +1,1 @@
+DEBUG SQL EXECUTED: SELECT * FROM users WHERE username = '' OR 1=1 --' AND password_hash = 'wwd'                       
